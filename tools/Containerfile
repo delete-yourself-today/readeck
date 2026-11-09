@@ -47,8 +47,10 @@ RUN apt-get update && \
     apt-get clean
 
 # Install Go
-RUN curl -s -L https://dl.google.com/go/go1.26.4.linux-amd64.tar.gz \
-    | tar xvz -C /usr/local
+ARG GO_VERSION=1.26.10
+RUN curl -fsSL -o /tmp/go.tar.gz "https://dl.google.com/go/go${GO_VERSION}.linux-amd64.tar.gz" \
+    && tar xzf /tmp/go.tar.gz -C /usr/local \
+    && rm /tmp/go.tar.gz
 
 # Install uv
 COPY --from=ghcr.io/astral-sh/uv:latest /uv* /bin/
@@ -64,8 +66,9 @@ WORKDIR /workspace/readeck
 ENV PATH="/usr/local/go/bin:${PATH}"
 ENV LDFLAGS='-linkmode external -extldflags "-static" -s -w'
 ARG GOAMD64=v1
+ARG VERSION=dev
 
-RUN make setup generate build
+RUN make setup generate build VERSION="${VERSION}"
 
 # Second stage
 FROM docker.io/library/busybox:uclibc

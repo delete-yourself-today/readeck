@@ -115,6 +115,16 @@ Installing from source can be useful to try out unreleased Readeck versions, or 
 
 ### Build your own container image
 
+This personal fork publishes an AMD64 image to
+`ghcr.io/delete-yourself-today/readeck:latest` on pushes to `main` and manual
+workflow runs on `main`. Each published build also receives a
+`sha-<full-commit-id>` tag for pinning or rollback. Manual runs on other branches
+publish only a commit tag. Pull requests build and test without publishing.
+The workflow is in [`.github/workflows/image.yaml`](.github/workflows/image.yaml).
+After the first publication, set the GHCR package visibility to **Public** to
+allow pulls without logging in. The extraction service is opt-in; see
+[the configuration instructions](internal/bookmarks/README.md#external-html-service-personal-fork).
+
 If you'd like to build your own container image so you can get the most recent changes and/or help with testing, we provide a simple procedure.
 
 Clone this repository and run the following command:
