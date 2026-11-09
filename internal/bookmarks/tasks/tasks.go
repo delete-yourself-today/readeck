@@ -256,6 +256,12 @@ func extractPageHandler(data any) {
 		httpclient.AddToCache(ex.Client(), x.URL, x.Header, x.Data)
 	}
 
+	if loadExternalHTML(ex) {
+		// The service returns a full document even when the original input was
+		// a browser selection or an already-extracted import.
+		params.FindMain = true
+	}
+
 	ex.AddProcessors(
 		contentscripts.LoadScripts(
 			bookmarks.LoadContentScripts(ex.Log())...,

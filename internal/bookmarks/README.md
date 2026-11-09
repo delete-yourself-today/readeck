@@ -54,6 +54,53 @@ The following is a non-exhaustive list of some Readeck's code components that fa
 
 * The URL of each of the bookmark's hyperlinks is fetched by `fetchLinksProcessor()` to determine the content type and the title of the resource. After that is done, the list of bookmark's links is stored in the database.
 
+## External HTML service (personal fork)
+
+This fork can obtain source HTML from WallHop before running the existing
+extraction pipeline. Enable it with these environment variables:
+
+```sh
+READECK_EXTRACTOR_SERVICE_URL=https://wallhop.io/api/
+READECK_EXTRACTOR_SERVICE_TIMEOUT=60
+```
+
+Or add these settings to `config.toml`:
+
+```toml
+[extractor]
+service_url = "https://wallhop.io/api/"
+service_timeout = 60
+```
+
+An empty service URL disables the integration. The timeout is in seconds;
+zero uses 60 seconds. Negative values are invalid. No additional container is
+required; this runs inside Readeck's existing extraction worker, so saves still
+return immediately and bookmarks remain in progress while the service runs.
+
+Every bookmark extraction job, including imports and jobs with browser-supplied
+HTML, attempts the service first. Successful responses replace the main page's
+HTML and enable article extraction; supplied image resources remain available.
+Service failures, malformed responses and empty HTML produce a warning in the
+extraction log and fall back to the original supplied resources or direct fetch.
+This does not detect teasers or guarantee that a nonempty article is complete.
+
+The configured service receives the original article URL, including query
+parameters. User cookies and incoming authentication headers are not forwarded.
+Readeck's destination IP restrictions are checked before delegating a URL.
+Images and other assets still use Readeck's normal downloader. Subsequent page
+requests made by site rules and content scripts are unchanged. The cookbook's
+development extraction endpoint also remains unchanged.
+
+The service contract currently follows WallHop: GET the API prefix followed by
+the original URL and receive JSON with a `body` HTML string. Proxy-style links
+are normalized back to publisher URLs before Readeck processes the document.
+The adapter lives in `internal/extractionservice`, and the worker integration
+is isolated in `internal/bookmarks/tasks/external.go`. A new provider with a
+different protocol can be implemented there without changing the pipeline.
+
+The worker hook is immediately after supplied resources enter the HTTP cache
+in `internal/bookmarks/tasks/tasks.go`; configuration is in `configs/configs.go`.
+
 ## Debugging content extraction
 
 When debug-level logging is enabled, Readeck server process outputs detailed information when processing and storing each bookmark. In Readeck's web interface, those logs are stored with each bookmark and can be viewed by interacting with the date in the sidebar representing when the bookmark was stored.
