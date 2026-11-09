@@ -48,13 +48,7 @@ var defaultDialer = net.Dialer{
 		if err != nil {
 			return fmt.Errorf("invalid address: %w", err)
 		}
-		ip := net.ParseIP(addr)
-		for _, cidr := range configs.ExtractorDeniedIPs() {
-			if cidr.Contains(ip) {
-				return fmt.Errorf("ip %s is blocked by rule %s", ip, cidr)
-			}
-		}
-		return nil
+		return checkDestinationIP(net.ParseIP(addr))
 	},
 }
 
@@ -145,8 +139,7 @@ type Transport struct {
 }
 
 // RoundTrip implements [http.RoundTripper].
-// It checks if the destination IP is allowed, adds default headers and
-// logs (debug-10 level) every request.
+// It adds default headers and logs (debug-10 level) every request.
 func (t *Transport) RoundTrip(r *http.Request) (*http.Response, error) {
 	// A RoundTripper should not modify the request. Since we only want to add
 	// headers, we can work with a shallow copy.

@@ -123,6 +123,8 @@ type configWorker struct {
 }
 
 type configExtractor struct {
+	ServiceURL     string             `json:"service_url" env:"EXTRACTOR_SERVICE_URL"`
+	ServiceTimeout int                `json:"service_timeout" env:"EXTRACTOR_SERVICE_TIMEOUT"`
 	NumWorkers     int                `json:"workers"`
 	ContentScripts []string           `json:"content_scripts"`
 	DeniedIPs      []configIPNet      `json:"denied_ips"`
@@ -174,6 +176,16 @@ func (c *config) LoadEnv() error {
 }
 
 func (c *config) validate() error {
+	if endpoint := c.Extractor.ServiceURL; endpoint != "" {
+		u, err := url.Parse(endpoint)
+		if err != nil || (u.Scheme != "https" && u.Scheme != "http") || u.Hostname() == "" || u.User != nil || u.RawQuery != "" || u.Fragment != "" {
+			return fmt.Errorf("extractor.service_url must be an HTTP(S) API prefix without credentials, query or fragment")
+		}
+	}
+	if c.Extractor.ServiceTimeout < 0 {
+		return fmt.Errorf("extractor.service_timeout must not be negative")
+	}
+
 	for i, v := range c.Auth.OIDC.Providers {
 		f := ""
 		switch {
@@ -391,7 +403,8 @@ var Config = config{
 		StartWorker: true,
 	},
 	Extractor: configExtractor{
-		NumWorkers: runtime.NumCPU(),
+		ServiceTimeout: 60,
+		NumWorkers:     runtime.NumCPU(),
 		DeniedIPs: []configIPNet{
 			newConfigIPNet("0.0.0.0/8"),
 			newConfigIPNet("127.0.0.0/8"),
