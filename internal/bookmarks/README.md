@@ -77,8 +77,9 @@ zero uses 60 seconds. Negative values are invalid. No additional container is
 required; this runs inside Readeck's existing extraction worker, so saves still
 return immediately and bookmarks remain in progress while the service runs.
 
-Every bookmark extraction job, including imports and jobs with browser-supplied
-HTML, attempts the service first. Successful responses replace the main page's
+Supplied main-page HTML, including browser-extension captures and imported
+content, takes precedence and skips the service. Jobs without supplied main-page
+HTML attempt the service first. Successful responses provide the main page's
 HTML and enable article extraction; supplied image resources remain available.
 Service failures, malformed responses and empty HTML produce a warning in the
 extraction log and fall back to the original supplied resources or direct fetch.

@@ -42,8 +42,8 @@ func TestExternalHTML(t *testing.T) {
 		want     string
 	}{
 		{"disabled retains supplied HTML", false, 200, true, "Supplied article"},
-		{"enabled replaces supplied HTML", true, 200, true, "External article"},
-		{"failure retains supplied HTML", true, 503, true, "Supplied article"},
+		{"enabled retains supplied HTML", true, 200, true, "Supplied article"},
+		{"unavailable service is skipped for supplied HTML", true, 503, true, "Supplied article"},
 		{"enabled handles URL-only save", true, 200, false, "External article"},
 		{"failure falls back to direct fetch", true, 503, false, "Direct article"},
 	} {
@@ -66,8 +66,8 @@ func TestExternalHTML(t *testing.T) {
 				httpclient.AddToCache(ex.Client(), ex.URL.String(), http.Header{"Content-Type": {"text/html"}}, []byte("<article>Supplied article</article>"))
 			}
 			success := loadExternalHTML(ex)
-			require.Equal(t, tc.enabled && tc.status == 200, success)
-			if tc.enabled {
+			require.Equal(t, tc.enabled && !tc.supplied && tc.status == 200, success)
+			if tc.enabled && !tc.supplied {
 				require.Equal(t, 1, calls)
 			} else {
 				require.Zero(t, calls)
