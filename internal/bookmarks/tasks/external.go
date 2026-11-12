@@ -16,11 +16,11 @@ import (
 	"codeberg.org/readeck/readeck/pkg/extract"
 )
 
-// loadExternalHTML runs in the extraction worker, before the pipeline chooses
-// between supplied resources and a direct fetch. Failures leave both untouched.
+// loadExternalHTML runs in the extraction worker when no main page was supplied.
+// Failures leave the pipeline to fetch the page directly.
 func loadExternalHTML(ex *extract.Extractor) bool {
 	endpoint := configs.Config.Extractor.ServiceURL
-	if endpoint == "" {
+	if endpoint == "" || httpclient.IsInCache(ex.Client(), ex.URL.String()) {
 		return false
 	}
 
