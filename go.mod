@@ -19,6 +19,7 @@ require (
 	github.com/doug-martin/goqu/v9 v9.27.0
 	github.com/fxamacker/cbor/v2 v2.10.0
 	github.com/gabriel-vasile/mimetype v1.4.16
+	github.com/gen2brain/gav1d v0.4.0
 	github.com/go-chi/chi/v5 v5.5.0
 	github.com/go-jose/go-jose/v4 v4.1.9
 	github.com/go-shiori/dom v0.0.0-20230515143342-73569d674e1c

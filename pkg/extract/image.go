@@ -47,7 +47,7 @@ func NewRemoteImage(ctx context.Context, client *http.Client, src string) (img.I
 	if header == nil {
 		header = http.Header{}
 	}
-	header.Set("Accept", "image/webp,image/svg+xml,image/*,*/*;q=0.8")
+	header.Set("Accept", "image/webp,image/avif,image/svg+xml,image/*,*/*;q=0.8")
 	ctx = WithRequestHeader(ctx, header)
 	ctx = WithRequestType(ctx, ImageRequest)
 
