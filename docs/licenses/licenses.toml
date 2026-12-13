@@ -261,6 +261,17 @@ Copyright (c) 2019-21 Andrew G. Morgan <morgan@kernel.org>
 """
 
 [[licenses]]
+name = "gav1d"
+license = "BSD-2-Clause"
+author = "VideoLAN and dav1d authors"
+url = "https://github.com/gen2brain/gav1d"
+copyright = """
+Copyright © 2018-2025, VideoLAN and dav1d authors
+Copyright (c) 2016, Alliance for Open Media
+All rights reserved.
+"""
+
+[[licenses]]
 name = "x/image"
 license = "BSD-3-Clause"
 author = "Google Inc."
