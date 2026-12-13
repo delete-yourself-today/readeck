@@ -49,12 +49,6 @@ SPDX-FileCopyrightText = "EFF"
 SPDX-License-Identifier = "CC0-1.0"
 
 [[annotations]]
-path = "pkg/img/webp/decode.go"
-precedence = "aggregate"
-SPDX-FileCopyrightText = "2011 The Go Authors"
-SPDX-License-Identifier = "BSD-3-Clause"
-
-[[annotations]]
 path = [
     "pkg/**fixtures/**",
     "internal/**fixtures/**",
