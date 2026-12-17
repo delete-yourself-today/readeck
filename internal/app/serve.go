@@ -39,6 +39,7 @@ import (
 	"codeberg.org/readeck/readeck/internal/dashboard"
 	"codeberg.org/readeck/readeck/internal/db"
 	"codeberg.org/readeck/readeck/internal/docs"
+	"codeberg.org/readeck/readeck/internal/mcp"
 	"codeberg.org/readeck/readeck/internal/metrics"
 	"codeberg.org/readeck/readeck/internal/opds"
 	"codeberg.org/readeck/readeck/internal/profile"
@@ -321,6 +322,9 @@ func InitServer(s *server.Server) error {
 	// - /bookmarks/*
 	// - /bm/* (for bookmark media files)
 	bookmark_routes.SetupRoutes(s)
+	if err := mcp.SetupRoutes(s); err != nil {
+		return err
+	}
 
 	// OPDS routes
 	opds.SetupRoutes(s)
