@@ -23,9 +23,10 @@ import (
 	_ "image/jpeg" // JPEG decoder
 	_ "image/png"  // PNG decoder
 
-	_ "codeberg.org/readeck/readeck/pkg/img/webp" // WEBP decoder
-	_ "golang.org/x/image/bmp"                    // BMP decoder
-	_ "golang.org/x/image/tiff"                   // TIFF decoder
+	_ "github.com/gen2brain/gav1d/avif" // AVIF decoder
+	_ "golang.org/x/image/bmp"          // BMP decoder
+	_ "golang.org/x/image/tiff"         // TIFF decoder
+	_ "golang.org/x/image/webp"         // WEBP decoder
 
 	"golang.org/x/net/html"
 	"golang.org/x/sync/semaphore"

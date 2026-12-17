@@ -27,7 +27,7 @@ import (
 
 const (
 	noScriptDataAttr  = "data-x-noscript"
-	acceptImageHeader = "image/jpeg,image/png,image/svg+xml,image/webp;q=0.9,image/*;q=0.9,*/*;q=0.8"
+	acceptImageHeader = "image/jpeg,image/png,image/svg+xml,image/webp,image/avif;q=0.9,image/*;q=0.9,*/*;q=0.8"
 )
 
 type (
@@ -352,7 +352,7 @@ func (arc *Archiver) processMediaNode(ctx context.Context, node *html.Node) erro
 	srcset := dom.GetAttribute(node, "srcset")
 	for _, parts := range rxSrcsetURL.FindAllStringSubmatch(srcset, -1) {
 		res, err := arc.processURL(withNodeContext(ctx, node), parts[1], processOptions{
-			headers: http.Header{"Accept": {"image/webp,image/svg+xml,image/*,*/*;q=0.8"}},
+			headers: http.Header{"Accept": {"image/webp,image/avif,image/svg+xml,image/*,*/*;q=0.8"}},
 		})
 		if err == nil {
 			newSets = append(newSets, res.Value()+parts[2])

@@ -14,10 +14,11 @@ import (
 	"image/jpeg" // JPEG decoder and encoder
 	"image/png"  // PNG decoder and encoder
 
-	_ "codeberg.org/readeck/readeck/pkg/img/webp" // WEBP decoder
-	_ "github.com/sergeymakinen/go-ico"           // ICO decoder
-	_ "golang.org/x/image/bmp"                    // BMP decoder
-	_ "golang.org/x/image/tiff"                   // TIFF decoder
+	_ "github.com/gen2brain/gav1d/avif" // AVIF decoder
+	_ "github.com/sergeymakinen/go-ico" // ICO decoder
+	_ "golang.org/x/image/bmp"          // BMP decoder
+	_ "golang.org/x/image/tiff"         // TIFF decoder
+	_ "golang.org/x/image/webp"         // WEBP decoder
 
 	"github.com/anthonynsimon/bild/transform"
 	"golang.org/x/image/riff"
@@ -35,6 +36,7 @@ func init() {
 		"image/png",
 		"image/tiff",
 		"image/webp",
+		"image/avif",
 	)
 }
 
@@ -161,7 +163,8 @@ func (im *NativeImage) Encode(w io.Writer) (string, error) {
 		return "image/gif", gif.Encode(w, im.m, &gif.Options{
 			NumColors: numColors,
 		})
-	case im.encFormat == "png" || im.format == "ico" || im.lossless:
+	case im.encFormat == "png" || im.format == "ico" || im.lossless ||
+		(im.format == "avif" && im.hasTransparency()):
 		c := png.BestSpeed
 		if im.compression == CompressionBest {
 			c = png.BestCompression
@@ -172,6 +175,29 @@ func (im *NativeImage) Encode(w io.Writer) (string, error) {
 
 	// Default to jpeg encoding
 	return "image/jpeg", jpeg.Encode(w, im.m, &jpeg.Options{Quality: int(im.quality)})
+}
+
+type hasOpaque interface {
+	Opaque() bool
+}
+
+const alphaOpaque uint32 = 0xffff
+
+func (im *NativeImage) hasTransparency() bool {
+	if oim, ok := im.m.(hasOpaque); ok {
+		// Native [image.Image] types typically implement this method.
+		return !oim.Opaque()
+	}
+
+	bounds := im.m.Bounds()
+	for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
+		for x := bounds.Min.X; x < bounds.Max.X; x++ {
+			if _, _, _, alpha := im.m.At(x, y).RGBA(); alpha < alphaOpaque {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 var (
